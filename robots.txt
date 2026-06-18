@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dommataraju532-prog.github.io/portfolio/sitemap.xml

@@ -352,4 +352,56 @@
     btn.addEventListener("click", () => window.print());
   });
 
+  /* ---------- Gallery: graceful fallback + lightbox ---------- */
+  const figs = $$(".g-fig");
+  const gallerySection = $("#gallery");
+  const checkGalleryEmpty = () => {
+    if (gallerySection && figs.length && figs.every((f) => f.style.display === "none")) {
+      gallerySection.style.display = "none";
+    }
+  };
+  const lightbox = $("#lightbox");
+  const lightboxImg = $("#lightboxImg");
+  const lightboxCap = $("#lightboxCap");
+  const lightboxClose = $("#lightboxClose");
+  let lastFocused = null;
+
+  const openLightbox = (fig) => {
+    if (!lightbox) return;
+    const img = fig.querySelector("img");
+    const title = fig.querySelector(".g-cap__title");
+    lastFocused = document.activeElement;
+    lightboxImg.src = fig.getAttribute("data-full") || (img ? img.src : "");
+    lightboxImg.alt = img ? img.alt : "";
+    lightboxCap.textContent = title ? title.textContent : "";
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+    lightboxClose && lightboxClose.focus();
+  };
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+    lightboxImg.src = "";
+    lastFocused && lastFocused.focus && lastFocused.focus();
+  };
+
+  figs.forEach((fig) => {
+    const img = fig.querySelector("img");
+    // Hide a figure whose image is missing/broken; hide the whole section if none load
+    img && img.addEventListener("error", () => { fig.style.display = "none"; checkGalleryEmpty(); });
+    fig.addEventListener("click", () => openLightbox(fig));
+    fig.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(fig); }
+    });
+  });
+  lightboxClose && lightboxClose.addEventListener("click", closeLightbox);
+  lightbox && lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox || !lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") { closeLightbox(); return; }
+    // Focus trap: the close button is the only focusable control, so keep focus on it
+    if (e.key === "Tab") { e.preventDefault(); lightboxClose && lightboxClose.focus(); }
+  });
+
 })();
