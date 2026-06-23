@@ -78,31 +78,11 @@
 
   /* ---------- Scroll progress bar ---------- */
   const progress = $("#scrollProgress");
-  let lastPct = 0;
   const updateProgress = () => {
     const h = document.documentElement;
     const max = h.scrollHeight - h.clientHeight;
     const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
-    lastPct = pct; // shared with updateSpine() — no extra scroll/layout reads
     if (progress) progress.style.width = pct + "%";
-  };
-
-  /* ---------- Background scroll spine ---------- */
-  const spine = $("#spine");
-  const spineFill = $("#spineFill");
-  const spineOrb = $("#spineOrb");
-  const spineTicks = $$(".spine__tick");
-  const updateSpine = (pct) => {
-    if (!spineFill) return;
-    const frac = pct / 100;
-    spineFill.style.transform = "scaleY(" + frac.toFixed(4) + ")";
-    const vh = document.documentElement.clientHeight;
-    spineOrb.style.transform = "translateY(" + (frac * vh).toFixed(2) + "px)";
-    spine.classList.toggle("is-active", pct > 1.5);
-    for (let i = 0; i < spineTicks.length; i++) {
-      const at = parseFloat(spineTicks[i].style.getPropertyValue("--at"));
-      spineTicks[i].classList.toggle("is-lit", pct >= at);
-    }
   };
 
   /* ---------- Floating pill + back to top ---------- */
@@ -126,7 +106,6 @@
     requestAnimationFrame(() => {
       onScrollNav();
       updateProgress();
-      updateSpine(lastPct);
       toggleFloaters();
       updateTimeline();
       ticking = false;
@@ -142,9 +121,7 @@
   // fallback in case load already fired
   if (document.readyState === "complete") heroEl && heroEl.classList.add("ready");
 
-  // Position the spine correctly on first paint (refresh mid-page / deep links)
   updateProgress();
-  updateSpine(lastPct);
 
   /* ---------- Scroll reveal + underline + stats trigger ---------- */
   const reveals = $$("[data-reveal]");
@@ -347,9 +324,18 @@
     tickerTrack.innerHTML += tickerTrack.innerHTML;
   }
 
-  /* ---------- Download résumé (print to PDF) ---------- */
+  /* ---------- Download résumé (PDF file) ---------- */
+  const RESUME_PDF = "assets/Raju-Dommata-Resume.pdf";
   $$("[data-download-resume]").forEach((btn) => {
-    btn.addEventListener("click", () => window.print());
+    btn.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = RESUME_PDF;
+      a.download = "Raju-Dommata-Resume.pdf";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
   });
 
   /* ---------- Gallery: graceful fallback + lightbox ---------- */
